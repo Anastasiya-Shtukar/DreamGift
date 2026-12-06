@@ -1,11 +1,16 @@
 export async function apiClient(endpoint, options = {}) {
+  const headers = new Headers(options.headers);
+
+  if (options.body instanceof FormData) {
+    headers.delete("Content-Type");
+  } else if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
   const response = await fetch(`/api${endpoint}`, {
     ...options,
     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
+    headers,
   });
 
   const text = await response.text();
@@ -28,6 +33,8 @@ export async function apiClient(endpoint, options = {}) {
     );
 
     error.status = response.status;
+    error.errors = data?.errors;
+
     throw error;
   }
 
