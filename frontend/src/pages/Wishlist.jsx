@@ -7,6 +7,11 @@ import WishlistItemForm from "../components/wishlist/WishlistItemForm.jsx";
 import { useWishlist } from "../hooks/useWishlist.js";
 import { useWishlistMutations } from "../hooks/useWishlistMutations.js";
 
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Gift, Plus } from "lucide-react";
+
 function Wishlist() {
   const [formState, setFormState] = useState(null);
 
@@ -78,6 +83,28 @@ function Wishlist() {
 
   return (
     <section>
+      <Card className="mx-auto my-8 w-full max-w-md">
+        <CardContent className="space-y-5 p-6">
+          <div className="flex size-14 items-center justify-center rounded-2xl bg-secondary text-primary">
+            <Gift size={28} />
+          </div>
+
+          <h1 className="font-display text-4xl font-semibold">Make a wish.</h1>
+
+          <p className="text-muted-foreground">Little things, big happiness.</p>
+
+          <Input placeholder="Your dream product" />
+
+          <div className="flex flex-wrap gap-3">
+            <Button>
+              <Plus size={18} />
+              Add a wish
+            </Button>
+
+            <Button variant="outline">Cancel</Button>
+          </div>
+        </CardContent>
+      </Card>
       <header>
         <h1>My Wishlist</h1>
         <LogoutButton />
