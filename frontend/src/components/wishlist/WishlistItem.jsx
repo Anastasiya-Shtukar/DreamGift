@@ -1,4 +1,4 @@
-function WishlistItem({ item }) {
+function WishlistItem({ item, onEdit, onDelete, isDeleting, disabled }) {
   const { name, description, url, price, currency, imageUrl } = item;
 
   const formattedPrice =
@@ -26,6 +26,20 @@ function WishlistItem({ item }) {
           View product
         </a>
       )}
+
+      <div>
+        <button type="button" onClick={() => onEdit(item)} disabled={disabled}>
+          Edit
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onDelete(item)}
+          disabled={disabled}
+        >
+          {isDeleting ? "Deleting..." : "Delete"}
+        </button>
+      </div>
     </article>
   );
 }

@@ -8,7 +8,7 @@ import { useWishlist } from "../hooks/useWishlist.js";
 import { useWishlistMutations } from "../hooks/useWishlistMutations.js";
 
 function Wishlist() {
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [formState, setFormState] = useState(null);
 
   const {
     data: wishlist,
@@ -19,22 +19,61 @@ function Wishlist() {
     isFetching,
   } = useWishlist();
 
-  const { createMutation } = useWishlistMutations();
+  const { createMutation, updateMutation, deleteMutation } =
+    useWishlistMutations();
 
-  const openForm = () => {
+  const isEditing = formState?.mode === "edit";
+
+  const activeMutation = isEditing ? updateMutation : createMutation;
+
+  const isMutating =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    deleteMutation.isPending;
+
+  const openCreateForm = () => {
     createMutation.reset();
-    setIsFormOpen(true);
+    setFormState({ mode: "create" });
+  };
+
+  const openEditForm = (item) => {
+    updateMutation.reset();
+    setFormState({ mode: "edit", item });
   };
 
   const closeForm = () => {
-    setIsFormOpen(false);
+    setFormState(null);
     createMutation.reset();
+    updateMutation.reset();
   };
 
-  const handleCreate = (formData) => {
-    createMutation.mutate(formData, {
-      onSuccess: closeForm,
-    });
+  const handleSubmit = (formData) => {
+    if (isEditing) {
+      updateMutation.mutate(
+        {
+          id: formState.item.id,
+          formData,
+        },
+        {
+          onSuccess: closeForm,
+        },
+      );
+    } else {
+      createMutation.mutate(formData, {
+        onSuccess: closeForm,
+      });
+    }
+  };
+
+  const handleDelete = (item) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${item.name}"?`,
+    );
+
+    if (!confirmed) return;
+
+    deleteMutation.reset();
+    deleteMutation.mutate(item.id);
   };
 
   return (
@@ -45,20 +84,26 @@ function Wishlist() {
 
         <button
           type="button"
-          onClick={openForm}
-          disabled={isFormOpen || !wishlist}
+          onClick={openCreateForm}
+          disabled={Boolean(formState) || isMutating || !wishlist}
         >
           Add product
         </button>
       </header>
 
-      {isFormOpen && (
+      {formState && (
         <WishlistItemForm
-          onSubmit={handleCreate}
+          key={formState.item?.id ?? "create"}
+          item={formState.item}
+          onSubmit={handleSubmit}
           onCancel={closeForm}
-          isPending={createMutation.isPending}
-          serverError={createMutation.error?.message}
+          isPending={activeMutation.isPending}
+          serverError={activeMutation.error?.message}
         />
+      )}
+
+      {deleteMutation.isError && (
+        <p role="alert">{deleteMutation.error.message}</p>
       )}
 
       {isPending ? (
@@ -80,7 +125,17 @@ function Wishlist() {
           ) : (
             <div>
               {wishlist.items.map((item) => (
-                <WishlistItem key={item.id} item={item} />
+                <WishlistItem
+                  key={item.id}
+                  item={item}
+                  onEdit={openEditForm}
+                  onDelete={handleDelete}
+                  disabled={Boolean(formState) || isMutating}
+                  isDeleting={
+                    deleteMutation.isPending &&
+                    deleteMutation.variables === item.id
+                  }
+                />
               ))}
             </div>
           )}
