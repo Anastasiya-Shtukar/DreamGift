@@ -1,16 +1,17 @@
 import { useState } from "react";
 
-import LogoutButton from "../components/LogoutButton.jsx";
 import WishlistItem from "../components/wishlist/WishlistItem.jsx";
-import WishlistItemForm from "../components/wishlist/WishlistItemForm.jsx";
+import WishlistItemDialog from "../components/wishlist/WishlistItemDialog.jsx";
 
 import { useWishlist } from "../hooks/useWishlist.js";
 import { useWishlistMutations } from "../hooks/useWishlistMutations.js";
 
+import WishlistHero from "../components/wishlist/WishlistHero.jsx";
+import WishlistEmpty from "../components/wishlist/WishlistEmpty.jsx";
+
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Gift, Plus } from "lucide-react";
+
+import { LoaderCircle, CircleAlert } from "lucide-react";
 
 function Wishlist() {
   const [formState, setFormState] = useState(null);
@@ -82,75 +83,93 @@ function Wishlist() {
   };
 
   return (
-    <section>
-      <Card className="mx-auto my-8 w-full max-w-md">
-        <CardContent className="space-y-5 p-6">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-secondary text-primary">
-            <Gift size={28} />
-          </div>
-
-          <h1 className="font-display text-4xl font-semibold">Make a wish.</h1>
-
-          <p className="text-muted-foreground">Little things, big happiness.</p>
-
-          <Input placeholder="Your dream product" />
-
-          <div className="flex flex-wrap gap-3">
-            <Button>
-              <Plus size={18} />
-              Add a wish
-            </Button>
-
-            <Button variant="outline">Cancel</Button>
-          </div>
-        </CardContent>
-      </Card>
-      <header>
-        <h1>My Wishlist</h1>
-        <LogoutButton />
-
-        <button
-          type="button"
-          onClick={openCreateForm}
-          disabled={Boolean(formState) || isMutating || !wishlist}
-        >
-          Add product
-        </button>
-      </header>
+    <section className="space-y-8">
+      <WishlistHero
+        onAdd={openCreateForm}
+        disabled={Boolean(formState) || isMutating || !wishlist}
+      />
 
       {formState && (
-        <WishlistItemForm
-          key={formState.item?.id ?? "create"}
-          item={formState.item}
+        <WishlistItemDialog
+          open={Boolean(formState)}
+          item={formState?.item}
           onSubmit={handleSubmit}
-          onCancel={closeForm}
-          isPending={activeMutation.isPending}
-          serverError={activeMutation.error?.message}
+          onClose={closeForm}
+          isPending={activeMutation?.isPending ?? false}
+          serverError={activeMutation?.error?.message}
         />
       )}
 
       {deleteMutation.isError && (
-        <p role="alert">{deleteMutation.error.message}</p>
+        <p
+          role="alert"
+          className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive"
+        >
+          {deleteMutation.error.message}
+        </p>
       )}
 
-      {isPending ? (
-        <p role="status">Loading wishlist...</p>
-      ) : isError && !wishlist ? (
-        <div role="alert">
-          <p>{error.message}</p>
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="font-display text-2xl font-semibold sm:text-3xl">
+          My Wishlist
+        </h2>
 
-          <button type="button" onClick={() => refetch()} disabled={isFetching}>
+        {wishlist && (
+          <span className="shrink-0 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-primary">
+            {wishlist.items.length}{" "}
+            {wishlist.items.length === 1 ? "wish" : "wishes"}
+          </span>
+        )}
+      </div>
+
+      {isPending ? (
+        <div
+          role="status"
+          className="flex min-h-60 flex-col items-center justify-center gap-4"
+        >
+          <LoaderCircle className="size-8 animate-spin text-primary" />
+
+          <p className="text-sm text-muted-foreground">
+            Loading your wishes...
+          </p>
+        </div>
+      ) : isError && !wishlist ? (
+        <div
+          role="alert"
+          className="flex flex-col items-center gap-4 rounded-2xl border bg-card p-10 text-center"
+        >
+          <CircleAlert className="size-10 text-destructive" />
+
+          <h3 className="text-xl font-semibold">Something went wrong</h3>
+
+          <p className="text-sm text-muted-foreground">{error.message}</p>
+
+          <Button
+            variant="outline"
+            onClick={() => refetch()}
+            disabled={isFetching}
+          >
             Try again
-          </button>
+          </Button>
         </div>
       ) : (
         <>
-          {isError && <p role="alert">{error.message}</p>}
+          {isError && (
+            <p
+              role="alert"
+              className="rounded-xl bg-destructive/10 p-4 text-sm text-destructive"
+            >
+              {error.message}
+            </p>
+          )}
 
           {wishlist.items.length === 0 ? (
-            <p>Your wishlist is empty.</p>
+            <WishlistEmpty
+              onAdd={openCreateForm}
+              disabled={Boolean(formState) || isMutating}
+            />
           ) : (
-            <div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {wishlist.items.map((item) => (
                 <WishlistItem
                   key={item.id}
