@@ -17,12 +17,28 @@ import "@fontsource/playfair-display/500.css";
 import "@fontsource/playfair-display/600.css";
 import "@fontsource/playfair-display/700.css";
 
+import { Toaster } from "@/components/ui/sonner";
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
           <App />
+
+          <Toaster
+            theme="light"
+            position="bottom-right"
+            richColors
+            closeButton
+            duration={4000}
+            offset={24}
+            mobileOffset={{
+              bottom: 88,
+              left: 16,
+              right: 16,
+            }}
+          />
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

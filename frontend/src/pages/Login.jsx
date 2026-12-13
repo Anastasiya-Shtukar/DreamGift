@@ -1,6 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { Heart, Mail, LoaderCircle, LogIn } from "lucide-react";
+import { toast } from "sonner";
+
 import { useAuth } from "../context/AuthContext.jsx";
+
+import AuthLayout from "../components/layout/AuthLayout.jsx";
+import PasswordInput from "../components/auth/PasswordInput.jsx";
+import AuthError from "../components/auth/AuthError.jsx";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 function Login() {
   const navigate = useNavigate();
@@ -12,57 +23,105 @@ function Login() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (isLoggingIn) return;
+
     setError("");
 
     try {
       await login({ email, password });
 
+      toast.success("Welcome back!", {
+        description: "Happy to see you again.",
+      });
+
       navigate("/wishlist", { replace: true });
     } catch (error) {
-      setError(error.message);
+      setError(error?.message || "Unable to log in. Please try again.");
     }
   };
 
   return (
-    <section>
-      <h1>Login</h1>
+    <AuthLayout
+      title="Welcome back!"
+      description="Log in to your DreamGift account and make your wishes come true."
+      icon={Heart}
+      footer={
+        <>
+          Don't have an account?{" "}
+          <Link
+            to="/register"
+            className="font-semibold text-primary hover:underline"
+          >
+            Register
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} aria-busy={isLoggingIn}>
+        <fieldset disabled={isLoggingIn} className="min-w-0 space-y-5">
+          {/* Email */}
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            autoComplete="email"
-            required
-          />
-        </div>
+          <div className="space-y-2">
+            <Label htmlFor="email">Email</Label>
 
-        <div>
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </div>
+            <div className="relative">
+              <Mail
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              />
 
-        {error && <p role="alert">{error}</p>}
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                className="h-12 pl-10"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="email"
+                required
+              />
+            </div>
+          </div>
 
-        <button type="submit" disabled={isLoggingIn}>
-          {isLoggingIn ? "Logging in..." : "Log in"}
-        </button>
+          {/* Password */}
+
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+
+            <PasswordInput
+              id="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              required
+              disabled={isLoggingIn}
+            />
+          </div>
+
+          {/* Server error */}
+
+          <AuthError message={error} />
+
+          {/* Submit */}
+
+          <Button
+            type="submit"
+            disabled={isLoggingIn}
+            className="h-12 w-full text-sm font-semibold"
+          >
+            {isLoggingIn ? (
+              <LoaderCircle className="size-4 animate-spin" />
+            ) : (
+              <LogIn className="size-4" />
+            )}
+
+            {isLoggingIn ? "Logging in..." : "Log in"}
+          </Button>
+        </fieldset>
       </form>
-
-      <p>
-        Don't have an account? <Link to="/register">Register</Link>
-      </p>
-    </section>
+    </AuthLayout>
   );
 }
 

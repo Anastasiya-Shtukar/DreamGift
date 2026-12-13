@@ -45,29 +45,28 @@ function WishlistItemForm({
   });
 
   useEffect(() => {
-    if (!image) {
-      setPreview(null);
-      return;
-    }
+    if (!preview) return;
 
-    const objectUrl = URL.createObjectURL(image);
-
-    setPreview(objectUrl);
-
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [image]);
+    return () => {
+      URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
 
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
 
     if (!file) return;
 
+    const objectUrl = URL.createObjectURL(file);
+
     setImage(file);
+    setPreview(objectUrl);
     setRemoveImage(false);
   };
 
   const handleRemoveImage = () => {
     setImage(null);
+    setPreview(null);
     setRemoveImage(true);
   };
 
