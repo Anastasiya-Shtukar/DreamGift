@@ -1,16 +1,22 @@
+import { useState } from "react";
 import { CircleAlert } from "lucide-react";
+import { toast } from "sonner";
 
 import EventsHero from "../components/events/EventsHero.jsx";
 import EventCard from "../components/events/EventCard.jsx";
 import EventsEmpty from "../components/events/EventsEmpty.jsx";
 import EventsSkeleton from "../components/events/EventsSkeleton.jsx";
+import EventDialog from "../components/events/EventDialog.jsx";
 
 import { useEvents } from "../hooks/useEvents.js";
+import { useEventMutations } from "../hooks/useEventMutations.js";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function Events() {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
   const {
     data: events,
     isPending,
@@ -20,11 +26,37 @@ function Events() {
     isFetching,
   } = useEvents();
 
+  const { createMutation } = useEventMutations();
+
+  const handleOpenDialog = () => {
+    createMutation.reset();
+    setIsDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    if (createMutation.isPending) return;
+
+    setIsDialogOpen(false);
+    createMutation.reset();
+  };
+
+  const handleCreateEvent = (data) => {
+    createMutation.mutate(data, {
+      onSuccess: () => {
+        toast.success("Event created successfully");
+        setIsDialogOpen(false);
+      },
+    });
+  };
+
   return (
     <section className="space-y-8">
-      <EventsHero disabled />
+      <EventsHero
+        onCreate={handleOpenDialog}
+        disabled={createMutation.isPending}
+      />
 
-      {/* SECTION HEADER */}
+      {/* Section header */}
 
       <div className="flex items-center justify-between gap-4">
         <h2 className="font-display text-2xl font-semibold sm:text-3xl">
@@ -40,7 +72,7 @@ function Events() {
         ) : null}
       </div>
 
-      {/* EVENTS CONTENT */}
+      {/* Events content */}
 
       {isPending ? (
         <EventsSkeleton count={3} />
@@ -70,8 +102,6 @@ function Events() {
         </div>
       ) : (
         <>
-          {/* BACKGROUND FETCH ERROR */}
-
           {isError && (
             <p
               role="alert"
@@ -81,10 +111,11 @@ function Events() {
             </p>
           )}
 
-          {/* EMPTY STATE / EVENTS */}
-
           {events.length === 0 ? (
-            <EventsEmpty disabled />
+            <EventsEmpty
+              onCreate={handleOpenDialog}
+              disabled={createMutation.isPending}
+            />
           ) : (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {events.map((event) => (
@@ -94,6 +125,16 @@ function Events() {
           )}
         </>
       )}
+
+      {/* Create event dialog */}
+
+      <EventDialog
+        open={isDialogOpen}
+        onSubmit={handleCreateEvent}
+        onClose={handleCloseDialog}
+        isPending={createMutation.isPending}
+        serverError={createMutation.error?.message}
+      />
     </section>
   );
 }
