@@ -29,20 +29,32 @@ export function useEventMutations() {
 
   const deleteMutation = useMutation({
     mutationFn: deleteEvent,
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: EVENTS_QUERY_KEY,
+    onSuccess: (_, id) => {
+      queryClient.removeQueries({
+        queryKey: [...EVENTS_QUERY_KEY, id],
         exact: true,
-      }),
+        type: "inactive",
+      });
+
+      return queryClient.invalidateQueries({
+        queryKey: EVENTS_QUERY_KEY,
+      });
+    },
   });
 
   const leaveMutation = useMutation({
     mutationFn: leaveEvent,
-    onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: EVENTS_QUERY_KEY,
+    onSuccess: (_, id) => {
+      queryClient.removeQueries({
+        queryKey: [...EVENTS_QUERY_KEY, id],
         exact: true,
-      }),
+        type: "inactive",
+      });
+
+      return queryClient.invalidateQueries({
+        queryKey: EVENTS_QUERY_KEY,
+      });
+    },
   });
 
   return {
