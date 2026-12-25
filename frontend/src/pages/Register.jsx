@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { UserRound, UserRoundPlus, Mail, LoaderCircle } from "lucide-react";
+import {
+  UserRound,
+  UserRoundPlus,
+  Mail,
+  LoaderCircle,
+  AtSign,
+} from "lucide-react";
 
 import { toast } from "sonner";
 
@@ -20,6 +26,7 @@ function Register() {
 
   const [formData, setFormData] = useState({
     displayName: "",
+    username: "",
     email: "",
     password: "",
   });
@@ -52,7 +59,9 @@ function Register() {
       navigate("/login", { replace: true });
     } catch (error) {
       setError(
-        error?.message || "Unable to create your account. Please try again.",
+        error?.errors?.properties?.username?.errors?.[0] ||
+          error?.message ||
+          "Unable to create your account. Please try again.",
       );
     }
   };
@@ -101,6 +110,42 @@ function Register() {
                 required
               />
             </div>
+          </div>
+
+          {/* Username */}
+
+          <div className="space-y-2">
+            <Label htmlFor="username">Username</Label>
+
+            <div className="relative">
+              <AtSign
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+              />
+
+              <Input
+                id="username"
+                name="username"
+                type="text"
+                placeholder="your_username"
+                className="h-12 pl-10"
+                value={formData.username}
+                onChange={handleChange}
+                minLength={3}
+                maxLength={30}
+                pattern="[A-Za-z0-9_]{3,30}"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-describedby="username-hint"
+                required
+              />
+            </div>
+
+            <p id="username-hint" className="text-xs text-muted-foreground">
+              Use 3–30 letters, numbers or underscores. Your username will be
+              public and saved in lowercase.
+            </p>
           </div>
 
           {/* Email */}

@@ -13,7 +13,7 @@ export const register = async (req, res) => {
     });
   }
 
-  const { email, password, displayName } = validation.data;
+  const { email, password, displayName, username } = validation.data;
 
   let client;
 
@@ -28,11 +28,20 @@ export const register = async (req, res) => {
 
     const result = await client.query(
       `
-        INSERT INTO users (email, password_hash, display_name)
-        VALUES ($1, $2, $3)
-        RETURNING id, email, display_name
+        INSERT INTO users (
+          email,
+          password_hash,
+          display_name,
+          username
+        )
+        VALUES ($1, $2, $3, $4)
+        RETURNING
+          id,
+          email,
+          display_name AS "displayName",
+          username
       `,
-      [email, passwordHash, displayName],
+      [email, passwordHash, displayName, username],
     );
 
     const user = result.rows[0];
@@ -61,9 +70,17 @@ export const register = async (req, res) => {
     }
 
     if (error.code === "23505") {
-      return res.status(409).json({
-        message: "Email already registered",
-      });
+      if (error.constraint === "users_email_key") {
+        return res.status(409).json({
+          message: "Email already registered",
+        });
+      }
+
+      if (error.constraint === "users_username_key") {
+        return res.status(409).json({
+          message: "Username is already taken",
+        });
+      }
     }
 
     console.error("Registration error:", error);
@@ -90,10 +107,15 @@ export const login = async (req, res) => {
   try {
     const result = await pool.query(
       `
-        SELECT id, email, display_name, password_hash
-        FROM users
-        WHERE email = $1
-      `,
+    SELECT
+      id,
+      email,
+      display_name,
+      username,
+      password_hash
+    FROM users
+    WHERE email = $1
+  `,
       [email],
     );
 
@@ -139,6 +161,7 @@ export const login = async (req, res) => {
             id: user.id,
             email: user.email,
             displayName: user.display_name,
+            username: user.username,
           },
         });
       });
@@ -156,10 +179,14 @@ export const getMe = async (req, res) => {
   try {
     const result = await pool.query(
       `
-        SELECT id, email, display_name
-        FROM users
-        WHERE id = $1
-      `,
+    SELECT
+      id,
+      email,
+      display_name,
+      username
+    FROM users
+    WHERE id = $1
+  `,
       [req.session.userId],
     );
 
@@ -193,6 +220,7 @@ export const getMe = async (req, res) => {
         id: user.id,
         email: user.email,
         displayName: user.display_name,
+        username: user.username,
       },
     });
   } catch (error) {

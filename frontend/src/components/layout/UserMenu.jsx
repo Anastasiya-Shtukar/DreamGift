@@ -1,4 +1,4 @@
-import { UserRound } from "lucide-react";
+import { UserRound, ChevronDown } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
@@ -13,27 +13,65 @@ import {
 import { Button } from "@/components/ui/button";
 
 import LogoutButton from "../LogoutButton.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 function UserMenu() {
+  const { user } = useAuth();
+
+  if (!user) return null;
+
+  const displayName = user.displayName || user.username || "My account";
+
+  const initial = displayName.charAt(0).toUpperCase();
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="icon"
-          className="size-11 rounded-full"
+          className="h-auto gap-2 rounded-full p-1 sm:pr-3"
           aria-label="Open account menu"
         >
           <Avatar className="size-10">
-            <AvatarFallback className="bg-secondary text-primary">
-              <UserRound className="size-5" />
+            <AvatarFallback className="bg-secondary font-semibold text-primary">
+              {initial || <UserRound className="size-5" />}
             </AvatarFallback>
           </Avatar>
+
+          <div className="hidden max-w-36 min-w-0 text-left lg:block">
+            <p className="truncate text-sm font-semibold">{displayName}</p>
+
+            {user.username && (
+              <p className="truncate text-xs font-normal text-muted-foreground">
+                @{user.username}
+              </p>
+            )}
+          </div>
+
+          <ChevronDown className="hidden size-4 text-muted-foreground lg:block" />
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuLabel>My account</DropdownMenuLabel>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuLabel className="flex items-center gap-3 p-3">
+          <Avatar className="size-11 shrink-0">
+            <AvatarFallback className="bg-secondary text-base font-semibold text-primary">
+              {initial || <UserRound className="size-5" />}
+            </AvatarFallback>
+          </Avatar>
+
+          <div className="min-w-0 space-y-1">
+            <p className="break-words text-sm font-semibold text-foreground">
+              {displayName}
+            </p>
+
+            {user.username && (
+              <p className="break-all text-xs font-normal text-muted-foreground">
+                @{user.username}
+              </p>
+            )}
+          </div>
+        </DropdownMenuLabel>
 
         <DropdownMenuSeparator />
 
