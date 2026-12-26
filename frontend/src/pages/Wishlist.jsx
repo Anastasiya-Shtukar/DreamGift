@@ -13,7 +13,6 @@ import { useWishlist } from "../hooks/useWishlist.js";
 import { useWishlistMutations } from "../hooks/useWishlistMutations.js";
 
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import WishlistShareSettings from "../components/wishlist/WishlistShareSettings.jsx";
 
 function Wishlist() {
@@ -141,14 +140,16 @@ function Wishlist() {
       <WishlistHero
         onAdd={openCreateForm}
         disabled={isInteractionDisabled || !wishlist}
+        count={wishlist?.items.length}
+        shareAction={
+          wishlist && (
+            <WishlistShareSettings
+              wishlist={wishlist}
+              disabled={isInteractionDisabled}
+            />
+          )
+        }
       />
-
-      {wishlist && (
-        <WishlistShareSettings
-          wishlist={wishlist}
-          disabled={isInteractionDisabled}
-        />
-      )}
 
       {/* CREATE / EDIT DIALOG */}
 
@@ -174,23 +175,6 @@ function Wishlist() {
           error={deleteMutation.error?.message}
         />
       )}
-
-      {/* SECTION HEADER */}
-
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-          My Wishlist
-        </h2>
-
-        {isPending ? (
-          <Skeleton className="h-9 w-24 rounded-full" />
-        ) : wishlist ? (
-          <span className="shrink-0 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-primary">
-            {wishlist.items.length}{" "}
-            {wishlist.items.length === 1 ? "wish" : "wishes"}
-          </span>
-        ) : null}
-      </div>
 
       {/* WISHLIST CONTENT */}
 

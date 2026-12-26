@@ -12,7 +12,6 @@ import { useEvents } from "../hooks/useEvents.js";
 import { useEventMutations } from "../hooks/useEventMutations.js";
 
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 
 function Events() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -54,23 +53,8 @@ function Events() {
       <EventsHero
         onCreate={handleOpenDialog}
         disabled={createMutation.isPending}
+        count={events?.length}
       />
-
-      {/* Section header */}
-
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-          My Events
-        </h2>
-
-        {isPending ? (
-          <Skeleton className="h-9 w-24 rounded-full" />
-        ) : events ? (
-          <span className="shrink-0 rounded-full bg-secondary px-4 py-2 text-sm font-medium text-primary">
-            {events.length} {events.length === 1 ? "event" : "events"}
-          </span>
-        ) : null}
-      </div>
 
       {/* Events content */}
 

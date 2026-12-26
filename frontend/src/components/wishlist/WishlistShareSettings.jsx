@@ -10,6 +10,14 @@ import { WISHLIST_QUERY_KEY } from "../../hooks/useWishlist.js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 const visibilityDescriptions = {
   private: "Your wishlist is not publicly accessible.",
@@ -68,94 +76,111 @@ function WishlistShareSettings({ wishlist, disabled }) {
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
-      <div className="flex items-center gap-3">
-        <Share2 className="size-5 text-primary" />
-
-        <h2 className="font-display text-xl font-semibold">
-          Share your wishlist
-        </h2>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="wishlist-visibility">Who can see your wishlist?</Label>
-
-        <select
-          id="wishlist-visibility"
-          value={wishlist.visibility}
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
           disabled={isDisabled}
-          onChange={(event) =>
-            mutation.mutate({
-              visibility: event.target.value,
-            })
-          }
-          className="h-11 w-full rounded-xl border bg-background px-3 text-sm sm:max-w-sm"
+          className="flex-1 sm:flex-none"
         >
-          <option value="private">Private</option>
+          <Share2 className="size-4" />
+          Share wishlist
+        </Button>
+      </DialogTrigger>
 
-          <option value="unlisted">Anyone with the link</option>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="font-display text-2xl">
+            Share your wishlist
+          </DialogTitle>
 
-          <option value="public">Public</option>
-        </select>
+          <DialogDescription>Choose who can see your wishes.</DialogDescription>
+        </DialogHeader>
 
-        <p className="text-sm text-muted-foreground">
-          {visibilityDescriptions[wishlist.visibility]}
-        </p>
-      </div>
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <Label htmlFor="wishlist-visibility">
+              Who can see your wishlist?
+            </Label>
 
-      {shareUrl && (
-        <div className="space-y-3">
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Input
-              aria-label="Wishlist sharing link"
-              readOnly
-              value={shareUrl}
-              onFocus={(event) => event.currentTarget.select()}
-              className="h-11"
-            />
-
-            <Button
-              variant="outline"
-              className="h-11 shrink-0"
-              onClick={handleCopy}
+            <select
+              id="wishlist-visibility"
+              value={wishlist.visibility}
               disabled={isDisabled}
+              onChange={(event) =>
+                mutation.mutate({
+                  visibility: event.target.value,
+                })
+              }
+              className="h-11 w-full rounded-xl border bg-background px-3 text-sm sm:max-w-sm"
             >
-              <Copy className="size-4" />
-              Copy link
-            </Button>
+              <option value="private">Private</option>
+
+              <option value="unlisted">Anyone with the link</option>
+
+              <option value="public">Public</option>
+            </select>
+
+            <p className="text-sm text-muted-foreground">
+              {visibilityDescriptions[wishlist.visibility]}
+            </p>
           </div>
 
-          {wishlist.visibility === "unlisted" && (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={isDisabled}
-              onClick={() => {
-                if (
-                  window.confirm(
-                    "Generate a new link? The previous link will stop working.",
-                  )
-                ) {
-                  mutation.mutate({
-                    visibility: "unlisted",
-                    regenerateLink: true,
-                  });
-                }
-              }}
-            >
-              <RefreshCw className="size-4" />
-              Generate new link
-            </Button>
+          {shareUrl && (
+            <div className="space-y-3">
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  aria-label="Wishlist sharing link"
+                  readOnly
+                  value={shareUrl}
+                  onFocus={(event) => event.currentTarget.select()}
+                  className="h-11"
+                />
+
+                <Button
+                  variant="outline"
+                  className="h-11 shrink-0"
+                  onClick={handleCopy}
+                  disabled={isDisabled}
+                >
+                  <Copy className="size-4" />
+                  Copy link
+                </Button>
+              </div>
+
+              {wishlist.visibility === "unlisted" && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={isDisabled}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "Generate a new link? The previous link will stop working.",
+                      )
+                    ) {
+                      mutation.mutate({
+                        visibility: "unlisted",
+                        regenerateLink: true,
+                      });
+                    }
+                  }}
+                >
+                  <RefreshCw className="size-4" />
+                  Generate new link
+                </Button>
+              )}
+            </div>
+          )}
+
+          {mutation.isError && (
+            <p role="alert" className="text-sm text-destructive">
+              {mutation.error.message}
+            </p>
           )}
         </div>
-      )}
-
-      {mutation.isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {mutation.error.message}
-        </p>
-      )}
-    </section>
+      </DialogContent>
+    </Dialog>
   );
 }
 
