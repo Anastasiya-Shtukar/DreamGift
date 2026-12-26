@@ -2,12 +2,15 @@ import { UserRound, ChevronDown } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
+import { Link } from "react-router";
+
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 
 import { Button } from "@/components/ui/button";
@@ -74,6 +77,18 @@ function UserMenu() {
         </DropdownMenuLabel>
 
         <DropdownMenuSeparator />
+
+        {user.username && (
+          <DropdownMenuItem asChild>
+            <Link
+              to={`/users/${encodeURIComponent(user.username)}`}
+              className="cursor-pointer"
+            >
+              <UserRound className="size-4" />
+              My profile
+            </Link>
+          </DropdownMenuItem>
+        )}
 
         <div className="p-1">
           <LogoutButton />

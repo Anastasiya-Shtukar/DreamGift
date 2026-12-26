@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router";
 
-import { Gift, Heart, CalendarDays } from "lucide-react";
+import { Gift, Heart, CalendarDays, Users } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,11 @@ const navigation = [
     to: "/wishlist",
     label: "Wishlist",
     icon: Heart,
+  },
+  {
+    to: "/users",
+    label: "People",
+    icon: Users,
   },
 ];
 
@@ -94,7 +99,7 @@ function Navbar({ isAuthenticated }) {
               to={to}
               className={({ isActive }) =>
                 cn(
-                  "flex min-w-24 flex-col items-center gap-1 rounded-xl px-5 py-2 text-xs font-medium",
+                  "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl px-2 py-2 text-xs font-medium",
                   isActive
                     ? "bg-secondary text-primary"
                     : "text-muted-foreground",

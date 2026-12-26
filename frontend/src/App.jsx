@@ -7,6 +7,8 @@ import EventDetails from "./pages/EventDetails.jsx";
 import Events from "./pages/Events.jsx";
 import Wishlist from "./pages/Wishlist.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import People from "./pages/People.jsx";
+import UserProfile from "./pages/UserProfile.jsx";
 
 function App() {
   return (
@@ -15,6 +17,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/users" element={<People />} />
+        <Route path="/users/:username" element={<UserProfile />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/events/:id" element={<EventDetails />} />
         </Route>
