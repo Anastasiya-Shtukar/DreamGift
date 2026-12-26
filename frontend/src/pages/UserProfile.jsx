@@ -10,6 +10,7 @@ import { usernameSearchSchema } from "@/validators/users.validator.js";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import SharedWishlist from "../components/wishlist/SharedWishlist.jsx";
 
 function UserProfile() {
   const { username } = useParams();
@@ -150,6 +151,9 @@ function UserProfile() {
             )}
           </div>
         </header>
+      )}
+      {user && !isError && !isOwnProfile && (
+        <SharedWishlist username={user.username} />
       )}
     </section>
   );

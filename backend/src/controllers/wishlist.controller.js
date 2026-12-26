@@ -72,6 +72,8 @@ export const getMyWishlist = async (req, res) => {
         SELECT
           w.id,
           w.created_at,
+          w.visibility,
+    w.share_token AS "shareToken",
           COALESCE(
             json_agg(
               json_build_object(

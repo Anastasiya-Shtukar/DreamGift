@@ -23,3 +23,31 @@ export function deleteWishlistItem(id) {
     method: "DELETE",
   });
 }
+
+export function updateWishlistVisibility(data) {
+  return apiClient("/wishlist/visibility", {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function getPublicWishlist(username) {
+  return apiClient(`/wishlist/public/${encodeURIComponent(username)}`);
+}
+
+export function getWishlistByToken(token) {
+  return apiClient(`/wishlist/shared/${encodeURIComponent(token)}`);
+}
+
+export function reserveGift({ id, shareToken }) {
+  return apiClient(`/wishlist/items/${id}/reservation`, {
+    method: "POST",
+    body: JSON.stringify({ shareToken }),
+  });
+}
+
+export function cancelReservation(id) {
+  return apiClient(`/wishlist/items/${id}/reservation`, {
+    method: "DELETE",
+  });
+}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import {
   UserRound,
   UserRoundPlus,
@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 function Register() {
+  const location = useLocation();
   const navigate = useNavigate();
   const { register, isRegistering } = useAuth();
 
@@ -56,7 +57,10 @@ function Register() {
         description: "You can now log in to DreamGift.",
       });
 
-      navigate("/login", { replace: true });
+      navigate("/login", {
+        replace: true,
+        state: location.state,
+      });
     } catch (error) {
       setError(
         error?.errors?.properties?.username?.errors?.[0] ||
@@ -76,6 +80,7 @@ function Register() {
           Already have an account?{" "}
           <Link
             to="/login"
+            state={location.state}
             className="font-semibold text-primary hover:underline"
           >
             Log in

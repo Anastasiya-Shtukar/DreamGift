@@ -35,3 +35,16 @@ export const updateWishlistItemSchema = wishlistItemSchema.partial().extend({
     .transform((value) => value === "true")
     .optional(),
 });
+
+export const updateWishlistVisibilitySchema = z
+  .object({
+    visibility: z.enum(["private", "unlisted", "public"]),
+    regenerateLink: z.boolean().optional().default(false),
+  })
+  .strict();
+
+export const reserveGiftSchema = z
+  .object({
+    shareToken: z.uuid().optional(),
+  })
+  .strict();

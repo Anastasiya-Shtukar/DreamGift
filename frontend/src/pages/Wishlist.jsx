@@ -14,6 +14,7 @@ import { useWishlistMutations } from "../hooks/useWishlistMutations.js";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import WishlistShareSettings from "../components/wishlist/WishlistShareSettings.jsx";
 
 function Wishlist() {
   const [formState, setFormState] = useState(null);
@@ -141,6 +142,13 @@ function Wishlist() {
         onAdd={openCreateForm}
         disabled={isInteractionDisabled || !wishlist}
       />
+
+      {wishlist && (
+        <WishlistShareSettings
+          wishlist={wishlist}
+          disabled={isInteractionDisabled}
+        />
+      )}
 
       {/* CREATE / EDIT DIALOG */}
 

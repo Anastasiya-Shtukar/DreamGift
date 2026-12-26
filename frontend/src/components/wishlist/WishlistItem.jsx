@@ -4,7 +4,15 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 
 import { Button } from "@/components/ui/button";
 
-function WishlistItem({ item, onEdit, onDelete, isDeleting, disabled }) {
+function WishlistItem({
+  item,
+  onEdit,
+  onDelete,
+  isDeleting,
+  disabled,
+  readOnly = false,
+  actions = null,
+}) {
   const { name, description, url, price, currency, imageUrl } = item;
 
   const formattedPrice =
@@ -66,35 +74,41 @@ function WishlistItem({ item, onEdit, onDelete, isDeleting, disabled }) {
           </Button>
         )}
 
-        <div className="ml-auto flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-11 text-muted-foreground hover:text-primary"
-            onClick={() => onEdit(item)}
-            disabled={disabled}
-            aria-label={`Edit ${name}`}
-            title="Edit wish"
-          >
-            <Pencil className="size-4" />
-          </Button>
+        {!readOnly && (
+          <div className="ml-auto flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-11 text-muted-foreground hover:text-primary"
+              onClick={() => onEdit(item)}
+              disabled={disabled}
+              aria-label={`Edit ${name}`}
+              title="Edit wish"
+            >
+              <Pencil className="size-4" />
+            </Button>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-11 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            onClick={() => onDelete(item)}
-            disabled={disabled || isDeleting}
-            aria-label={`Delete ${name}`}
-            title="Delete wish"
-          >
-            {isDeleting ? (
-              <LoaderCircle className="size-4 animate-spin" />
-            ) : (
-              <Trash2 className="size-4" />
-            )}
-          </Button>
-        </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-11 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              onClick={() => onDelete(item)}
+              disabled={disabled || isDeleting}
+              aria-label={`Delete ${name}`}
+              title="Delete wish"
+            >
+              {isDeleting ? (
+                <LoaderCircle className="size-4 animate-spin" />
+              ) : (
+                <Trash2 className="size-4" />
+              )}
+            </Button>
+          </div>
+        )}
+
+        {readOnly && actions && (
+          <div className="flex w-full flex-col gap-2">{actions}</div>
+        )}
       </CardFooter>
     </Card>
   );

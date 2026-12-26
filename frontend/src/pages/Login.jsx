@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useLocation } from "react-router";
 import { Heart, Mail, LoaderCircle, LogIn } from "lucide-react";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 function Login() {
+  const location = useLocation();
   const navigate = useNavigate();
   const { login, isLoggingIn } = useAuth();
 
@@ -35,7 +36,15 @@ function Login() {
         description: "Happy to see you again.",
       });
 
-      navigate("/wishlist", { replace: true });
+      const returnTo = location.state?.returnTo;
+
+      const isSafeReturn =
+        typeof returnTo === "string" &&
+        /^\/(?:users\/[a-z0-9_]{3,30}|shared\/wishlist\/[0-9a-f-]{36})$/i.test(
+          returnTo,
+        );
+
+      navigate(isSafeReturn ? returnTo : "/wishlist", { replace: true });
     } catch (error) {
       setError(error?.message || "Unable to log in. Please try again.");
     }
@@ -51,6 +60,7 @@ function Login() {
           Don't have an account?{" "}
           <Link
             to="/register"
+            state={location.state}
             className="font-semibold text-primary hover:underline"
           >
             Register
