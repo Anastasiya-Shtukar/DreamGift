@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { NavLink, useLocation } from "react-router";
 
 import { Gift, Heart, CalendarDays } from "lucide-react";
 
@@ -21,6 +21,7 @@ const navigation = [
 ];
 
 function Navbar({ isAuthenticated }) {
+  const { pathname } = useLocation();
   return (
     <>
       <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur-md">
@@ -64,11 +65,17 @@ function Navbar({ isAuthenticated }) {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Button variant="ghost" asChild>
+              <Button
+                variant={pathname === "/login" ? "default" : "ghost"}
+                asChild
+              >
                 <NavLink to="/login">Login</NavLink>
               </Button>
 
-              <Button asChild>
+              <Button
+                variant={pathname === "/register" ? "default" : "ghost"}
+                asChild
+              >
                 <NavLink to="/register">Register</NavLink>
               </Button>
             </div>
